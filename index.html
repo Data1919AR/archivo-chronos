@@ -333,6 +333,8 @@ h1 span{color:var(--ink);opacity:.75}
 .cred .badge{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:#06111f;background:var(--cyan);border-radius:999px;padding:3px 12px;margin:4px 6px 0 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script data-goatcounter="https://diariosdestartrek.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>function gcEv(p,t){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:p,title:t,event:true})}catch(e){}}</script>
 </head>
 <body>
 
@@ -423,7 +425,7 @@ h1 span{color:var(--ink);opacity:.75}
   </ul>
 
   <h3>Privacidad</h3>
-  <p>No hay registro, cookies, publicidad ni estadísticas. Tu nombre y tu progreso se guardan solo en tu dispositivo y nunca salen de él. Puedes borrarlos cuando quieras borrando los datos del sitio en tu navegador.</p>
+  <p>No hay registro, cookies ni publicidad. Tu nombre y tu progreso se guardan solo en tu dispositivo y nunca salen de él. Las visitas se cuentan de forma anónima, sin cookies ni datos personales, con GoatCounter. Puedes borrarlos cuando quieras borrando los datos del sitio en tu navegador.</p>
 
   <h3>Un favor</h3>
   <p>Si llegas al final, no desveles la frase del Protocolo Omega: deja que cada fan la descubra por sí mismo.</p>
@@ -610,7 +612,7 @@ function openRec(i,replay=false){
   box.innerHTML=`<div class="rhead"><span class="pill">${code}</span><span>ARCHIVO CHRONOS · ${r.title.toUpperCase()}</span><span class="grow"></span><span>SEÑAL ${sig} %</span><button class="x" id="rx">Cerrar ✕</button></div>
   <div class="steps" id="steps">${"<i></i>".repeat(6)}</div><div class="rbody" id="rb"></div>`;
   $("rx").onclick=closeRec;
-  const st={i,r,sig,replay,alive:true};recState=st;setDuck(true);sfx("open");
+  const st={i,r,sig,replay,alive:true};recState=st;gcEv("transmision-"+pad(i)+(replay?"-repeticion":""),"Transmisión "+pad(i)+(replay?" (repetición)":""));setDuck(true);sfx("open");
   // desbloquear audio y vídeo dentro del gesto del usuario
   ac();let vid=null;
   if(r.video){vid=document.createElement("video");vid.src=r.video+"?v=5";vid.poster=r.poster||"";vid.playsInline=true;vid.preload="auto";vid.className="media";
@@ -812,7 +814,7 @@ function omFinal(st){
     <div class="namerow" id="cact" hidden><a class="btn gold" id="cdl" download="Certificado_Archivo_Chronos.png">Descargar certificado</a><span class="tiny">Si no se descarga, mantén pulsada la imagen para guardarla.</span></div>
     <div class="vctl"><button class="ghost" id="oagain">Ver de nuevo la transmisión</button><button class="ghost" id="oback">Volver a la red temporal</button></div></div>`);
   const make=()=>{const v=($("cname").value||"").trim();try{localStorage.setItem("chronosf-nombre",v)}catch(e){}
-    drawCert(v||"Oficial sin nombre",n,rk).then(url=>{$("cimg").src=url;$("cimg").hidden=false;$("cdl").href=url;$("cact").hidden=false})};
+    gcEv("certificado","Certificado generado");drawCert(v||"Oficial sin nombre",n,rk).then(url=>{$("cimg").src=url;$("cimg").hidden=false;$("cdl").href=url;$("cact").hidden=false})};
   $("cmake").onclick=make;$("cname").onkeydown=e=>{if(e.key==="Enter")make()};
   if(nm)make();
   $("oagain").onclick=()=>{st.ended=false;omVideo(st)};
@@ -902,7 +904,7 @@ function icsFile(){const now=new Date(),y=now.getMonth()<=5?now.getFullYear()-1:
   o+="END:VCALENDAR\r\n";
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([o],{type:"text/calendar;charset=utf-8"}));a.download="Archivo_Chronos.ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
   toast("Abre el archivo descargado para añadir los 25 avisos a tu calendario")}
-$("ics").onclick=()=>{sfx("tap");icsFile()};
+$("ics").onclick=()=>{sfx("tap");gcEv("recordatorios-ics","Recordatorios .ics");icsFile()};
 $("snd").textContent="Sonido: "+(sndOn?"sí":"no");
 $("snd").onclick=()=>{sndOn=!sndOn;try{localStorage.setItem("chronos-snd",sndOn?"1":"0")}catch(e){}$("snd").textContent="Sonido: "+(sndOn?"sí":"no");ac();ambStart();ambLevel();musLevel();if(!sndOn){musStop(.5);fanStop()}if(sndOn)sfx("tap")};
 function openCred(){sfx("tap");const c=$("cred");c.hidden=false;c.scrollTop=0;document.body.style.overflow="hidden";$("credx").focus()}
