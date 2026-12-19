@@ -186,16 +186,21 @@ h1 span{color:var(--ink);opacity:.75}
 
 .screen{position:relative;width:100%;aspect-ratio:16/9;max-height:calc(100vh - 210px);max-width:min(100%,calc((100vh - 210px)*16/9));background:#000;border:1px solid var(--glass-edge);border-radius:10px;overflow:hidden;box-shadow:0 0 40px rgba(127,217,255,.12)}
 .screen video,.screen .still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.screen canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;opacity:.16}
+.screen canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.07}
 .screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.55))}
-.screen .tear{position:absolute;left:0;right:0;height:9%;top:40%;background:rgba(255,255,255,.07);backdrop-filter:hue-rotate(90deg) saturate(2);-webkit-backdrop-filter:hue-rotate(90deg) saturate(2);transform:translateX(-3%);opacity:0;pointer-events:none}
-.screen.g .media{transform:translateX(6px) skewX(-2deg);filter:hue-rotate(40deg) saturate(1.6) contrast(1.3)}
+.screen .tear{position:absolute;left:0;right:0;height:9%;top:40%;background:linear-gradient(90deg,rgba(127,217,255,.16),rgba(255,122,122,.14) 60%,rgba(245,199,106,.12));transform:translateX(-3%);opacity:0;pointer-events:none}
+.screen.g .media{transform:translateX(6px) skewX(-2deg)}
 .screen.g .tear{opacity:1}
-.screen.g2 .media{transform:translateX(-10px) scaleY(1.02);filter:brightness(1.6) grayscale(.6)}
+.screen.g2 .media{transform:translateX(-10px) scaleY(1.02)}
 .screen.g2 .tear{opacity:1;top:68%}
 .media{transition:none}
 .hud{position:absolute;inset:auto auto 10px 12px;font-family:var(--mono);font-size:11px;color:#dff4ff;text-shadow:0 0 4px #000;display:flex;gap:12px;align-items:center;z-index:2}
 .hud .dot{width:8px;height:8px;border-radius:50%;background:var(--danger);animation:blink 1.2s steps(1) infinite}
+/* Fluidez: mientras hay un registro abierto, el panel de detrás no se dibuja */
+body.recopen .app,body.recopen .bg,body.recopen .scan,body.recopen .foot{visibility:hidden}
+body.recopen .scan{animation:none}
+.screen video{transform:translateZ(0)}
+.screen .bf{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:#dff4ff;background:rgba(3,6,13,.72);border:1px solid var(--glass-edge);border-radius:999px;padding:6px 14px;pointer-events:none}
 .hud.tr{inset:10px 12px auto auto}
 .subs{position:absolute;left:5%;right:5%;bottom:12%;z-index:2;font-size:clamp(14px,2.2vw,20px);line-height:1.35;color:#fff;text-shadow:0 2px 6px #000,0 0 2px #000;min-height:1.4em}
 .subs b{color:var(--gold);font-weight:500;font-family:var(--mono);font-size:.75em;letter-spacing:.1em;display:block}
@@ -333,8 +338,6 @@ h1 span{color:var(--ink);opacity:.75}
 .cred .badge{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:#06111f;background:var(--cyan);border-radius:999px;padding:3px 12px;margin:4px 6px 0 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<script data-goatcounter="https://diariosdestartrek.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<script>function gcEv(p,t){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:p,title:t,event:true})}catch(e){}}</script>
 </head>
 <body>
 
@@ -425,7 +428,7 @@ h1 span{color:var(--ink);opacity:.75}
   </ul>
 
   <h3>Privacidad</h3>
-  <p>No hay registro, cookies ni publicidad. Tu nombre y tu progreso se guardan solo en tu dispositivo y nunca salen de él. Las visitas se cuentan de forma anónima, sin cookies ni datos personales, con GoatCounter. Puedes borrarlos cuando quieras borrando los datos del sitio en tu navegador.</p>
+  <p>No hay registro, cookies, publicidad ni estadísticas. Tu nombre y tu progreso se guardan solo en tu dispositivo y nunca salen de él. Puedes borrarlos cuando quieras borrando los datos del sitio en tu navegador.</p>
 
   <h3>Un favor</h3>
   <p>Si llegas al final, no desveles la frase del Protocolo Omega: deja que cada fan la descubra por sí mismo.</p>
@@ -600,19 +603,19 @@ function lcars(){beep(1320,.07,0);beep(990,.07,.09);beep(1480,.12,.18)}
 function static_(dur=.6,v=.05){if(!sndOn)return;const a=ac();if(!a)return;const n=a.sampleRate*dur,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(Math.random()<.3?1:.3);const s=a.createBufferSource(),g=a.createGain();s.buffer=b;g.gain.value=v;const f=a.createBiquadFilter();f.type="highpass";f.frequency.value=1200;s.connect(f).connect(g).connect(a.destination);s.start()}
 
 function noiseLoop(cv,alive){const x=cv.getContext("2d");const w=cv.width=160,h=cv.height=90;const img=x.createImageData(w,h);
-  (function f(){if(!alive())return;for(let i=0;i<img.data.length;i+=4){const v=Math.random()*255;img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=255}x.putImageData(img,0,0);requestAnimationFrame(f)})()}
+  let last=0;(function f(ts){if(!alive())return;if(!document.hidden&&(!ts||ts-last>80)){last=ts||0;for(let i=0;i<img.data.length;i+=4){const v=Math.random()*255;img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=255}x.putImageData(img,0,0)}requestAnimationFrame(f)})()}
 
 let recState=null;
 const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
-function closeRec(){if(recState){recState.alive=false;if(recState.aud)recState.aud.pause();if(recState.vid)recState.vid.pause();clearTimeout(recState.gt);clearTimeout(recState.t)}$("rec").hidden=true;$("rec").innerHTML="";recState=null;document.body.style.overflow="";setDuck(false);musStop(1.5);fanStop()}
+function closeRec(){if(recState){recState.alive=false;if(recState.aud)recState.aud.pause();if(recState.vid)recState.vid.pause();clearTimeout(recState.gt);clearTimeout(recState.t)}$("rec").hidden=true;$("rec").innerHTML="";recState=null;document.body.style.overflow="";document.body.classList.remove("recopen");setDuck(false);musStop(1.5);fanStop()}
 
 function openRec(i,replay=false){
   const r=RECS[i-1],code="R"+pad(i),sig=signal(i);
-  const box=$("rec");box.hidden=false;document.body.style.overflow="hidden";
+  const box=$("rec");box.hidden=false;document.body.style.overflow="hidden";document.body.classList.add("recopen");
   box.innerHTML=`<div class="rhead"><span class="pill">${code}</span><span>ARCHIVO CHRONOS · ${r.title.toUpperCase()}</span><span class="grow"></span><span>SEÑAL ${sig} %</span><button class="x" id="rx">Cerrar ✕</button></div>
   <div class="steps" id="steps">${"<i></i>".repeat(6)}</div><div class="rbody" id="rb"></div>`;
   $("rx").onclick=closeRec;
-  const st={i,r,sig,replay,alive:true};recState=st;gcEv("transmision-"+pad(i)+(replay?"-repeticion":""),"Transmisión "+pad(i)+(replay?" (repetición)":""));setDuck(true);sfx("open");
+  const st={i,r,sig,replay,alive:true};recState=st;setDuck(true);sfx("open");
   // desbloquear audio y vídeo dentro del gesto del usuario
   ac();let vid=null;
   if(r.video){vid=document.createElement("video");vid.src=r.video+"?v=5";vid.poster=r.poster||"";vid.playsInline=true;vid.preload="auto";vid.className="media";
@@ -639,14 +642,17 @@ function phasePlay(st){
   const end=()=>{if(!st.alive||st.ended)return;st.ended=true;clearTimeout(st.gt);if(st.vid)st.vid.pause();if(st.aud)st.aud.pause();phaseCut(st)};
   $("skip").onclick=end;st.ended=false;
   // fallos de señal: más frecuentes cuanto peor es la integridad
-  const glitch=()=>{if(!st.alive||st.ended)return;if(!REDUCED){const c=Math.random()<.5?"g":"g2";scr.classList.add(c);if(Math.random()<.5)static_(.12,.025);setTimeout(()=>scr.classList.remove(c),70+Math.random()*130)}
-    const gap=(1500+Math.random()*3500)*(0.35+st.sig/100);st.gt=setTimeout(glitch,gap)};
+  const glitch=()=>{if(!st.alive||st.ended)return;if(!REDUCED&&!st.buf&&!document.hidden){const c=Math.random()<.5?"g":"g2";scr.classList.add(c);if(Math.random()<.5)static_(.12,.025);setTimeout(()=>scr.classList.remove(c),70+Math.random()*130)}
+    const gap=Math.max(2600,(1500+Math.random()*3500)*(0.35+st.sig/100));st.gt=setTimeout(glitch,gap)};
   st.gt=setTimeout(glitch,1200);
   if(st.vid){
     scr.prepend(st.vid);st.vid.currentTime=0;
     if(r.note){const n=document.createElement("div");n.className="vnote";n.innerHTML=`<b>${r.note[0]}</b>${r.note[1]}`;scr.appendChild(n);setTimeout(()=>n.classList.add("on"),300);st.nt=setTimeout(()=>n.classList.remove("on"),r.note[2]||6000)}
     st.vid.ontimeupdate=()=>{if(!subsOn||!$("subs"))return;const t=st.vid.currentTime,s=(r.subs||[]).find(x=>t>=x[0]&&t<=x[1]);$("subs").innerHTML=s?`<b>${(s[3]||r.who.split(" (")[0]).toUpperCase()}</b>${s[2]}`:""};
     st.vid.onended=end;
+    const bf=document.createElement("div");bf.className="bf";bf.hidden=true;bf.textContent="SINTONIZANDO SEÑAL…";scr.appendChild(bf);
+    let bt=null;st.vid.onwaiting=()=>{st.buf=true;clearTimeout(bt);bt=setTimeout(()=>{if(st.buf)bf.hidden=false},600)};
+    st.vid.onplaying=()=>{st.buf=false;clearTimeout(bt);bf.hidden=true};
     st.vid.play().catch(()=>{if(st.ended||!$("subs"))return;$("subs").innerHTML='<b>TOCA PARA REPRODUCIR</b>';scr.onclick=()=>{st.vid.play();scr.onclick=null}});
   }else if(st.aud&&st.r.fmt==="doc"){
     docRec(st,scr,end,()=>subsOn);
@@ -760,7 +766,7 @@ function hits(){let n=0;for(let i=1;i<=24;i++)if(done.has(i)&&score[i]!==false)n
 function rankOf(n){let r=RANKS[0][1];for(const [m,t] of RANKS)if(n>=m)r=t;return r}
 let omegaDone=false;try{omegaDone=localStorage.getItem("chronosf-omega")==="1"}catch(e){}
 function omega(){
-  const box=$("rec");box.hidden=false;document.body.style.overflow="hidden";
+  const box=$("rec");box.hidden=false;document.body.style.overflow="hidden";document.body.classList.add("recopen");
   box.innerHTML=`<div class="rhead"><span class="pill">R25</span><span>ARCHIVO CHRONOS · PROTOCOLO OMEGA</span><span class="grow"></span><span>SEÑAL 100 %</span><button class="x" id="rx">Cerrar ✕</button></div>
   <div class="steps" id="steps">${"<i></i>".repeat(3)}</div><div class="rbody" id="rb"></div>`;
   $("rx").onclick=closeRec;const st={alive:true,omega:true};recState=st;ac();setDuck(true);
@@ -799,6 +805,8 @@ function omVideo(st){
   const end=()=>{if(!st.alive||st.ended)return;st.ended=true;try{vid.pause()}catch(e){}omFinal(st)};
   $("skip").onclick=end;st.ended=false;
   scr.prepend(vid);vid.currentTime=0;vid.onended=end;vid.onerror=end;
+  const bf=document.createElement("div");bf.className="bf";bf.hidden=true;bf.textContent="SINTONIZANDO SEÑAL…";scr.appendChild(bf);
+  let bt=null;vid.onwaiting=()=>{clearTimeout(bt);bt=setTimeout(()=>{bf.hidden=false},600)};vid.onplaying=()=>{clearTimeout(bt);bf.hidden=true};
   vid.ontimeupdate=()=>{if(!subsOn||st.ended||!$("subs"))return;const t=vid.currentTime,s=OMEGA.subs.find(x=>t>=x[0]&&t<=x[1]);$("subs").innerHTML=s?`<b>${(s[3]||"").toUpperCase()}</b>${s[2]}`:""};
   vid.play().catch(()=>{if(st.ended)return;if(vid.error){end();return}if(!$("subs"))return;$("subs").innerHTML='<b>TOCA PARA REPRODUCIR</b>';scr.onclick=()=>{vid.play();scr.onclick=null}});
 }
@@ -814,7 +822,7 @@ function omFinal(st){
     <div class="namerow" id="cact" hidden><a class="btn gold" id="cdl" download="Certificado_Archivo_Chronos.png">Descargar certificado</a><span class="tiny">Si no se descarga, mantén pulsada la imagen para guardarla.</span></div>
     <div class="vctl"><button class="ghost" id="oagain">Ver de nuevo la transmisión</button><button class="ghost" id="oback">Volver a la red temporal</button></div></div>`);
   const make=()=>{const v=($("cname").value||"").trim();try{localStorage.setItem("chronosf-nombre",v)}catch(e){}
-    gcEv("certificado","Certificado generado");drawCert(v||"Oficial sin nombre",n,rk).then(url=>{$("cimg").src=url;$("cimg").hidden=false;$("cdl").href=url;$("cact").hidden=false})};
+    drawCert(v||"Oficial sin nombre",n,rk).then(url=>{$("cimg").src=url;$("cimg").hidden=false;$("cdl").href=url;$("cact").hidden=false})};
   $("cmake").onclick=make;$("cname").onkeydown=e=>{if(e.key==="Enter")make()};
   if(nm)make();
   $("oagain").onclick=()=>{st.ended=false;omVideo(st)};
@@ -904,7 +912,7 @@ function icsFile(){const now=new Date(),y=now.getMonth()<=5?now.getFullYear()-1:
   o+="END:VCALENDAR\r\n";
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([o],{type:"text/calendar;charset=utf-8"}));a.download="Archivo_Chronos.ics";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
   toast("Abre el archivo descargado para añadir los 25 avisos a tu calendario")}
-$("ics").onclick=()=>{sfx("tap");gcEv("recordatorios-ics","Recordatorios .ics");icsFile()};
+$("ics").onclick=()=>{sfx("tap");icsFile()};
 $("snd").textContent="Sonido: "+(sndOn?"sí":"no");
 $("snd").onclick=()=>{sndOn=!sndOn;try{localStorage.setItem("chronos-snd",sndOn?"1":"0")}catch(e){}$("snd").textContent="Sonido: "+(sndOn?"sí":"no");ac();ambStart();ambLevel();musLevel();if(!sndOn){musStop(.5);fanStop()}if(sndOn)sfx("tap")};
 function openCred(){sfx("tap");const c=$("cred");c.hidden=false;c.scrollTop=0;document.body.style.overflow="hidden";$("credx").focus()}
