@@ -312,6 +312,19 @@ body.recopen .scan{animation:none}
 .fcard.on{border-color:var(--gold);box-shadow:0 0 16px rgba(245,199,106,.45)}
 .fa-read{font-family:var(--display);font-weight:700;font-size:clamp(24px,4.5vw,40px);letter-spacing:.2em;color:#fff;text-shadow:0 0 14px var(--cyan);min-height:1.2em;text-align:center;word-break:break-all}
 .fa-help{color:var(--muted);max-width:620px;text-align:center;margin:0}
+/* Archivo de fragmentos: desplazable y con los botones de orden siempre a la vista */
+#farc .rbody{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;place-items:start center}
+#farc .phase{padding:6px 0 0}
+#farc .vctl{position:sticky;bottom:0;z-index:2;width:100%;justify-content:center;flex-wrap:wrap;gap:8px;background:linear-gradient(transparent,#03060d 30%);padding:18px 0 6px}
+@media (max-width:640px){
+  .fa-grid{gap:6px}
+  .fcard{width:calc((100vw - 32px - 5*6px)/6);min-width:44px;max-width:60px;padding:5px 1px 4px}
+  .fcard b{font-size:26px}
+  .fcard span{font-size:7.5px;letter-spacing:0}
+  .fa-read{font-size:clamp(18px,6vw,28px);letter-spacing:.12em}
+  .fa-help{font-size:13px}
+  #farc .vctl .ghost{padding:9px 12px;font-size:12px}
+}
 .fragbig{display:flex;flex-direction:column;align-items:center;gap:10px}
 .fragbig .k{font-family:var(--mono);font-size:12px;letter-spacing:.24em;color:var(--cyan)}
 .fragbig .card{width:150px;aspect-ratio:3/4;border-radius:10px;border:1px solid var(--cyan);background:radial-gradient(circle at 50% 40%,rgba(127,217,255,.35),rgba(10,30,50,.8));display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:96px;color:#fff;text-shadow:0 0 24px var(--cyan);animation:materialize 1.6s ease-out}
@@ -861,13 +874,14 @@ function drawCert(name,n,rk){
 let manual=null;try{manual=JSON.parse(localStorage.getItem("chronosf-frag")||"null")}catch(e){}
 function fragList(){const got=[...order];if(manual&&manual.length===got.length&&manual.every(i=>got.includes(i)))return manual.slice();return got}
 function openFA(){const box=$("farc");box.hidden=false;document.body.style.overflow="hidden";let list=fragList(),selF=null;
-  const render=()=>{box.innerHTML=`<div class="rhead"><span class="pill">CHR</span><span>ARCHIVO DE FRAGMENTOS · ${list.length} DE 24</span><span class="grow"></span><button class="x" id="fax">Cerrar ✕</button></div>
+  const render=()=>{const o=box.querySelector(".rbody"),top=o?o.scrollTop:0;box.innerHTML=`<div class="rhead"><span class="pill">CHR</span><span>ARCHIVO DE FRAGMENTOS · ${list.length} DE 24</span><span class="grow"></span><button class="x" id="fax">Cerrar ✕</button></div>
     <div class="rbody"><div class="phase">
       <p class="fa-help">Toca un fragmento y luego otro para intercambiarlos. Cada fragmento lleva la fecha estelar en que fue enviado.</p>
       <div class="fa-read">${list.map(i=>RECS[i-1].letter).join("")||"—"}</div>
       <div class="fa-grid">${list.map((i,k)=>`<button class="fcard${selF===k?" on":""}" data-k="${k}"><b>${RECS[i-1].letter}</b><span>CHR-${pad(i)}</span><span>FE ${RECS[i-1].fe}</span></button>`).join("")}</div>
       <div class="vctl"><button class="ghost" id="fafe">Ordenar por fecha estelar</button><button class="ghost" id="faar">Orden de llegada</button></div>
     </div></div>`;
+    const nb=box.querySelector(".rbody");if(nb)nb.scrollTop=top;
     $("fax").onclick=()=>{box.hidden=true;box.innerHTML="";document.body.style.overflow=""};
     box.querySelectorAll(".fcard").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(selF===null){selF=k}else{[list[selF],list[k]]=[list[k],list[selF]];selF=null;keep()}beep(880,.04);render()});
     $("fafe").onclick=()=>{list.sort((a,b)=>RECS[a-1].fe-RECS[b-1].fe);selF=null;keep();lcars();render()};
